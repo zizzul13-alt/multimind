@@ -362,9 +362,7 @@ def theme_studio_available() -> bool:
 
 
 def _render_theme_studio_fallback() -> None:
-    import streamlit as st
-
-    st.info("Theme Studio is unavailable. MultiMind is using the safe default presentation.")
+    logger.info("Theme Studio is unavailable. MultiMind is using the safe default presentation.")
 
 
 def render_theme_studio_surface() -> bool:

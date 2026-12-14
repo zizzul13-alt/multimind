@@ -21,7 +21,8 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 RUN mkdir -p /app/data/users /app/data/shared \
-    && python -m compileall -q core multimind_reflex ui utils database
+    && python -m compileall -q core multimind_reflex ui utils database \
+    && reflex init
 
 # Persistence topology belongs to the deployment host rather than the generic
 # image. /app/data remains available for the current SQLite/fallback runtime;
@@ -31,4 +32,4 @@ EXPOSE 3000 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/_health', timeout=3).read()" || exit 1
 
-CMD ["reflex", "run", "--env", "prod"]
+CMD ["sh", "-c", "reflex db init && exec reflex run --env prod"]
