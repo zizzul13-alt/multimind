@@ -1,0 +1,17 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+jinja2>=3.1.4
+python-multipart>=0.0.12
+google-genai>=1.0.0
+openai>=1.12.0
+python-dotenv>=1.0.0
+pandas>=2.0.0
+openpyxl>=3.1.0
+pdfplumber>=0.10.0
+PyPDF2>=3.0.0
+python-docx>=1.1.0
+python-pptx>=0.6.0
+Pillow>=10.0.0
+bleach>=6.0.0
+libsql==0.1.11
+requests

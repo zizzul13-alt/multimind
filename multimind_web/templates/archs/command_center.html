@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiMind · {{ ref|upper }} (Command Center)</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  {% include "partials/theme_head.html" %}
+</head>
+<body>
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
+    <div class="place-layer"></div>
+    <div class="sky-layer"></div>
+
+    <div class="arch-cmd">
+      <header class="jr-ticker">
+        <div class="jr-cell"><span>STATUS</span><span class="jp-tag ok">{{ ui.status }}</span></div>
+        <div class="jr-cell"><span>THEME</span><strong>{{ ref|upper }}</strong></div>
+        <div class="jr-cell"><span>AMBIENT</span><strong id="ambient-badge">AUTO</strong></div>
+        <div class="jr-cell"><span>DATE</span><strong id="jp-date">-</strong></div>
+        <div class="jr-cell"><span>CONTROL</span><a href="/selector?group={{ group }}&ref={{ ref }}&arch={{ arch }}&place={{ place }}&time={{ time }}" class="jp-tag verm">SWITCH</a></div>
+      </header>
+
+      <div class="cmd-grid">
+        <aside class="jp-panel ai-accent">
+          <div class="section-head"><span>{{ ui.sessions }}</span><span class="jp-tag">{{ sessions|length }}</span></div>
+          <form hx-post="/sessions" hx-target="#session-list" hx-swap="innerHTML" style="display:flex;gap:4px;margin-bottom:8px;">
+            <input type="text" name="name" placeholder="Sesi baru..." style="flex:1;min-width:0;padding:5px 7px;border:1px solid var(--panel-border);background:var(--input-bg);">
+            <button type="submit" class="jp-btn primary">+</button>
+          </form>
+          <div id="session-list" style="display:grid;gap:2px;">{% include "partials/session_list.html" %}</div>
+        </aside>
+
+        <section class="jp-panel" style="display:grid;grid-template-rows:auto 1fr auto;gap:10px;">
+          <div class="section-head" style="margin-bottom:0;">
+            <span>TACTICAL DEBATE FEED · {{ group|upper }}</span>
+            <span class="jp-tag verm">{{ ui.crest }}</span>
+          </div>
+          <div id="conversation" class="conversation">
+            {% if chats %}
+              {% for c in chats %}<div class="msg me">{{ c.get("prompt","") }}</div><div class="msg">{{ c.get("final_answer","") }}</div>{% endfor %}
+            {% else %}
+              <div class="msg"><div class="msg-meta"><span>COMMAND CENTER</span><span>{{ ui.status }}</span></div>Panel komando 3-kolom aktif untuk {{ group|upper }} / {{ ref|upper }}.</div>
+            {% endif %}
+          </div>
+          <form class="composer" hx-post="/chat" hx-target="#conversation" hx-swap="beforeend" hx-on::after-request="this.reset()">
+            <input type="hidden" name="session_id" value="{{ active_sid }}" />
+            <input type="text" name="prompt" placeholder="{{ ui.placeholder }}" required autocomplete="off" />
+            <button type="submit">{{ ui.send }}</button>
+          </form>
+        </section>
+
+        <aside class="jp-panel gold-accent" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="section-head" style="margin-bottom:0;"><span>AGENT TELEMETRY</span><span class="jp-tag ai">4 ACTIVE</span></div>
+          <table class="jp-table">
+            <thead><tr><th>Agent</th><th>Status</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td>Gemini</td><td><span class="jp-tag ok">READY</span></td><td>Primary</td></tr>
+              <tr><td>DeepSeek</td><td><span class="jp-tag ok">READY</span></td><td>Critique</td></tr>
+              <tr><td>Groq</td><td><span class="jp-tag ok">READY</span></td><td>Fast</td></tr>
+              <tr><td>Judge</td><td><span class="jp-tag ai">IDLE</span></td><td>Synthesis</td></tr>
+            </tbody>
+          </table>
+          <div class="vista-window" style="height:145px;margin-top:auto;">
+            <div class="vista-photo"></div>
+            <div class="vista-stamp">{{ ui.vista }} · <span id="vista-time">DAWN</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+  {% include "partials/ambient_script.html" %}
+</body>
+</html>

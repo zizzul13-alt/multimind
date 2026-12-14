@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiMind · Login</title>
+  {% include "partials/theme_head.html" %}
+</head>
+<body>
+  <div id="stage" class="stage" data-time="dawn" data-place="mountain" data-ref="cw03" data-time-choice="auto" data-use-jp="true">
+    <div class="place-layer"></div>
+    <div class="sky-layer"></div>
+
+    <div class="center-wrap">
+      <div class="login-grid">
+        <form class="p-form" method="post" action="/login" style="padding:26px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <div class="brand">
+                <div class="crest">{{ ui.crest }}</div>
+                <div>
+                  <b style="letter-spacing:.08em;">MULTIMIND</b>
+                  <div style="font-size:11px;color:var(--muted);">{{ ui.subtitle }}</div>
+                </div>
+              </div>
+              <span class="jp-tag verm" id="ambient-badge">AUTO</span>
+            </div>
+
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">STEP 01 · <span id="jp-date"></span></div>
+            <h1 class="hero-title" style="margin-bottom:14px;">Selamat Datang</h1>
+
+            <div class="field" style="margin-bottom:14px;">
+              <label for="username"><span>User ID</span><span class="jp-tag">REQUIRED</span></label>
+              <input id="username" name="username" type="text" placeholder="contoh: izzul" required autocomplete="off" />
+            </div>
+          </div>
+
+          <div>
+            <input type="hidden" name="time_band" value="auto" />
+            <button type="submit" class="jp-btn primary" style="width:100%;justify-content:center;padding:11px;">Lanjut ke Theme Selector →</button>
+          </div>
+        </form>
+
+        <div class="vista-window" style="min-height:300px;display:flex;align-items:stretch;">
+          <div class="vista-photo"></div>
+          <div class="tategaki" style="position:absolute;top:16px;left:16px;background:var(--surface);padding:10px 7px;border:1px solid var(--panel-border);font-size:14px;font-weight:700;">
+            {{ ui.side_stamp }}
+          </div>
+          <div class="vista-stamp">{{ ui.vista }} · <span id="vista-time">DAWN</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% include "partials/ambient_script.html" %}
+</body>
+</html>

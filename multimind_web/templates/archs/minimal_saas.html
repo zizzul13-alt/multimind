@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiMind · {{ ref|upper }} (Minimal SaaS)</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  {% include "partials/theme_head.html" %}
+</head>
+<body>
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
+    <div class="place-layer"></div>
+    <div class="sky-layer"></div>
+
+    <div class="arch-minimal">
+      <aside class="arch-minimal-rail">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div class="brand">
+            <div class="crest">{{ ui.crest }}</div>
+            <div><b>MULTIMIND</b><div style="font-size:11px;color:var(--muted);">{{ user }} · <span id="jp-date"></span></div></div>
+          </div>
+          <div class="tategaki" style="font-size:12px;color:var(--verm);font-weight:700;">{{ ui.side_stamp }}</div>
+        </div>
+
+        <form hx-post="/sessions" hx-target="#session-list" hx-swap="innerHTML" style="display:flex;gap:4px;">
+          <input type="text" name="name" placeholder="Sesi baru..." style="flex:1;min-width:0;padding:6px 8px;border:1px solid var(--panel-border);background:var(--input-bg);">
+          <button type="submit" class="jp-btn primary">+</button>
+        </form>
+
+        <div class="section-head" style="margin-bottom:2px;"><span>{{ ui.sessions }}</span><span class="jp-tag">{{ sessions|length }}</span></div>
+        <div id="session-list" style="display:grid;gap:2px;">{% include "partials/session_list.html" %}</div>
+
+        <div style="margin-top:auto;display:grid;gap:6px;">
+          <a href="/selector?group={{ group }}&ref={{ ref }}&arch={{ arch }}&place={{ place }}&time={{ time }}" class="jp-btn">Ganti Tema</a>
+          <a href="/logout" class="jp-btn">Keluar</a>
+        </div>
+      </aside>
+
+      <main class="arch-minimal-main">
+        <div class="ma-header">
+          <div>
+            <div style="font-size:11px;color:var(--muted);">{{ ui.subtitle }} · <span id="ambient-badge">AUTO</span></div>
+            <h1 class="hero-title">{{ ref|upper }} Workspace</h1>
+          </div>
+          <div class="tategaki" style="font-size:13px;color:var(--muted);border-left:1px solid var(--hairline);padding-left:10px;">
+            {{ ui.vista }}
+          </div>
+        </div>
+
+        <div class="vista-window" style="height:150px;">
+          <div class="vista-photo"></div>
+          <div class="vista-stamp">{{ ui.vista }} · <span id="vista-time">DAWN</span></div>
+        </div>
+
+        <div id="conversation" class="conversation" style="max-height:none;background:var(--surface);border:1px solid var(--panel-border);padding:14px;">
+          {% if chats %}
+            {% for c in chats %}<div class="msg me">{{ c.get("prompt","") }}</div><div class="msg">{{ c.get("final_answer","") }}</div>{% endfor %}
+          {% else %}
+            <div class="msg"><div class="msg-meta"><span>MULTIMIND</span><span>{{ ui.status }}</span></div>Ruang kerja Minimal SaaS aktif dengan tema {{ group|upper }} / {{ ref|upper }}.</div>
+          {% endif %}
+        </div>
+
+        <form class="composer" hx-post="/chat" hx-target="#conversation" hx-swap="beforeend" hx-on::after-request="this.reset()">
+          <input type="hidden" name="session_id" value="{{ active_sid }}" />
+          <input type="text" name="prompt" placeholder="{{ ui.placeholder }}" required autocomplete="off" />
+          <button type="submit">{{ ui.send }}</button>
+        </form>
+      </main>
+    </div>
+  </div>
+  {% include "partials/ambient_script.html" %}
+</body>
+</html>

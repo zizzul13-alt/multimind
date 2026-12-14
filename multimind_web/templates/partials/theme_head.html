@@ -1,0 +1,19 @@
+<link rel="stylesheet" href="{{ theme_css or '/static/themes/country.css' }}" />
+{% if music_plan %}
+<style>
+  :root {
+    --verm: {{ music_plan.primary }};
+    --ai: {{ music_plan.accent }};
+    --panel-border: {{ music_plan.border }};
+    {% if music_plan.asset_url %}--music-art: url("{{ music_plan.asset_url }}");{% endif %}
+  }
+  .stage[data-time="night"],
+  .stage[data-time="dawn"],
+  .stage[data-time="dusk"] {
+    --bg: {{ music_plan.background }};
+    --surface: {{ music_plan.surface }};
+    --fg: {{ music_plan.text }};
+    --panel-border: {{ music_plan.border }};
+  }
+</style>
+{% endif %}

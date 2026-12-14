@@ -1,0 +1,6 @@
+{% for s in sessions %}
+<button class="session-item {% if s.id == active_sid %}active{% endif %}" type="button">
+  <span>▸ {{ s.name }}</span>
+  <span class="jp-tag">{% if s.id == active_sid %}ACTIVE{% else %}LOG{% endif %}</span>
+</button>
+{% endfor %}

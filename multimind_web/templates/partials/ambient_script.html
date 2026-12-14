@@ -1,0 +1,34 @@
+<script>
+const TIME_LABELS = { dawn: "DAWN", day: "DAY", dusk: "DUSK", night: "NIGHT" };
+function resolveClockBand() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 10) return "dawn";
+  if (h >= 10 && h < 16) return "day";
+  if (h >= 16 && h < 19) return "dusk";
+  return "night";
+}
+function formatLocalDate(useJp) {
+  const d = new Date();
+  if (useJp) {
+    const days = ["日","月","火","水","木","金","土"];
+    return `${d.getMonth()+1}月${d.getDate()}日(${days[d.getDay()]})`;
+  }
+  return d.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" });
+}
+function applyAmbientTime(val) {
+  const stage = document.getElementById("stage");
+  if (!stage) return;
+  const band = (!val || val === "auto") ? resolveClockBand() : val;
+  stage.setAttribute("data-time", band);
+  const label = document.getElementById("ambient-badge");
+  if (label) label.textContent = (TIME_LABELS[band] || band) + (val === "auto" ? " (AUTO)" : "");
+  const vt = document.getElementById("vista-time");
+  if (vt) vt.textContent = TIME_LABELS[band] || band;
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const stage = document.getElementById("stage");
+  const jd = document.getElementById("jp-date");
+  if (jd && stage) jd.textContent = formatLocalDate(stage.dataset.useJp === "true");
+  if (stage) applyAmbientTime(stage.dataset.timeChoice || "auto");
+});
+</script>

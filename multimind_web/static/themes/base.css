@@ -1,0 +1,545 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap');
+
+:root {
+  font-family: "Noto Sans JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, sans-serif;
+  --heading-font: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --mono-font: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Traditional Japanese Heritage + Functional Accent Palette */
+  --verm: #c73e2c;       /* 朱色 Shu-iro (Vermilion) */
+  --ai: #1e50a2;         /* 藍色 Ai-iro (Indigo) */
+  --gold: #b8944f;       /* 金箔 Kinpaku (Muted Gold) */
+  --ok: #2f7d4d;         /* 松葉 Matsuba (Pine Green) */
+
+  /* Default (Dawn) */
+  --bg: #0c1420;
+  --fg: #f0f2f5;
+  --muted: #b2bfd2;
+  --surface: rgba(13, 21, 34, .92);
+  --surface-alt: rgba(19, 30, 47, .94);
+  --panel-border: rgba(214, 224, 240, .24);
+  --hairline: rgba(214, 224, 240, .14);
+  --input-bg: rgba(8, 14, 24, .92);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.65; /* +10-15% Japanese readability standard */
+  letter-spacing: .01em;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+/* ---- STAGE & UNBLURRED PHOTOGRAPHY SYSTEM ---- */
+.stage { position: relative; min-height: 100vh; overflow-x: hidden; isolation: isolate; color: var(--fg); }
+.place-layer, .sky-layer, .vignette-layer {
+  position: fixed; inset: 0; pointer-events: none; transition: all .4s ease;
+}
+.place-layer { z-index: -3; background-position: center; background-size: cover; background-repeat: no-repeat; }
+.sky-layer { z-index: -2; }
+.vignette-layer { z-index: -1; }
+
+/* Dedicated Sharp Vista Window (No Blur, Shows Real Place Photo Clearly) */
+.vista-window {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  background: var(--bg);
+}
+.vista-photo {
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: transform .5s ease;
+}
+.vista-stamp {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: var(--surface);
+  border: 1px solid var(--panel-border);
+  border-left: 3px solid var(--verm);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+/* ---- 4 TIME-OF-DAY AMBIENTS (Siang = Washi Terang + Tinta Sumi, Malam = Ai/Sumi Gelap + Teks Terang) ---- */
+.stage[data-time="dawn"] {
+  --bg: #0c1420; --fg: #f0f2f5; --muted: #b2bfd2;
+  --surface: rgba(13, 21, 34, .92); --surface-alt: rgba(19, 30, 47, .95);
+  --panel-border: rgba(214, 224, 240, .25); --hairline: rgba(214, 224, 240, .14);
+  --input-bg: rgba(8, 14, 24, .94);
+}
+.stage[data-time="dawn"] .sky-layer {
+  background: linear-gradient(180deg, rgba(14,25,44,.52) 0%, rgba(45,58,86,.26) 55%, rgba(12,20,32,.56) 100%);
+}
+
+.stage[data-time="day"] {
+  --bg: #f4efe6;        /* Warm Washi Background */
+  --fg: #181715;        /* Sumi Ink Text */
+  --muted: #56524b;     /* Warm Slate */
+  --surface: rgba(251, 249, 245, .95);
+  --surface-alt: rgba(243, 238, 229, .96);
+  --panel-border: rgba(24, 23, 21, .22);
+  --hairline: rgba(24, 23, 21, .12);
+  --input-bg: #ffffff;
+}
+.stage[data-time="day"] .sky-layer {
+  background: linear-gradient(180deg, rgba(251,249,245,.24) 0%, rgba(244,239,230,.14) 55%, rgba(244,239,230,.32) 100%);
+}
+
+.stage[data-time="dusk"] {
+  --bg: #181013; --fg: #fdf4ec; --muted: #d9bdb0;
+  --surface: rgba(30, 17, 21, .92); --surface-alt: rgba(41, 23, 28, .95);
+  --panel-border: rgba(250, 218, 198, .25); --hairline: rgba(250, 218, 198, .14);
+  --input-bg: rgba(22, 12, 15, .95);
+}
+.stage[data-time="dusk"] .sky-layer {
+  background: linear-gradient(180deg, rgba(72,38,54,.30) 0%, rgba(164,74,52,.18) 52%, rgba(24,16,19,.52) 100%);
+}
+
+.stage[data-time="night"] {
+  --bg: #080b12; --fg: #e9eef8; --muted: #9aa7bf;
+  --surface: rgba(11, 15, 24, .94); --surface-alt: rgba(16, 22, 34, .96);
+  --panel-border: rgba(175, 195, 230, .22); --hairline: rgba(175, 195, 230, .13);
+  --input-bg: rgba(7, 10, 17, .96);
+}
+.stage[data-time="night"] .sky-layer {
+  background: linear-gradient(180deg, rgba(5,8,15,.55) 0%, rgba(10,17,32,.36) 55%, rgba(5,8,15,.60) 100%);
+}
+
+/* ---- AUTHENTIC JAPANESE UI COMPONENTS (Crisp Square Edges, Border-Top Accents, Hairlines) ---- */
+.jp-panel {
+  border: 1px solid var(--panel-border);
+  border-top: 3px solid var(--verm);
+  background: var(--surface);
+  padding: 14px 16px;
+  border-radius: 1px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .14);
+}
+.jp-panel.ai-accent { border-top-color: var(--ai); }
+.jp-panel.gold-accent { border-top-color: var(--gold); }
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 7px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--panel-border);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--fg);
+}
+.jp-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid var(--panel-border);
+  background: var(--surface-alt);
+  border-radius: 1px;
+  letter-spacing: .04em;
+}
+.jp-tag.verm { background: var(--verm); border-color: var(--verm); color: #fff; }
+.jp-tag.ai { background: var(--ai); border-color: var(--ai); color: #fff; }
+.jp-tag.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+/* Vertical Writing (縦書き Tategaki) for Ma & Craft Poles */
+.tategaki {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--heading-font);
+  letter-spacing: .16em;
+  line-height: 1.7;
+}
+
+.hero-title {
+  font-family: var(--heading-font);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3vw, 2.35rem);
+  line-height: 1.25;
+  margin: 4px 0 8px;
+}
+
+.brand { display: flex; gap: 10px; align-items: center; }
+.crest {
+  width: 36px; height: 36px;
+  border: 2px solid var(--verm);
+  color: var(--verm);
+  display: grid; place-items: center;
+  font-family: var(--heading-font);
+  font-weight: 700; font-size: 18px;
+  background: var(--surface-alt);
+  border-radius: 1px;
+}
+.jp-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--surface-alt);
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.jp-btn:hover { border-color: var(--verm); }
+.jp-btn.primary { background: var(--verm); border-color: var(--verm); color: #fff; font-weight: 700; }
+
+/* Hairline Session List */
+.session-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.session-item.active, .session-item:hover {
+  background: var(--surface-alt);
+  border-left: 3px solid var(--verm);
+}
+
+/* Conversation Feed */
+.conversation {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 260px;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.msg {
+  padding: 11px 14px;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--verm);
+  background: var(--surface-alt);
+  white-space: pre-wrap;
+  line-height: 1.65;
+  border-radius: 1px;
+}
+.msg.me {
+  margin-left: auto;
+  max-width: 84%;
+  border-left: 1px solid var(--hairline);
+  border-right: 3px solid var(--ai);
+  background: var(--surface);
+}
+.msg-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px dashed var(--hairline);
+  padding-bottom: 4px;
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--panel-border);
+  border-bottom: 2px solid var(--verm);
+  background: var(--input-bg);
+  border-radius: 1px;
+}
+.composer input { flex: 1; background: transparent; border: 0; outline: none; color: var(--fg); }
+.composer button {
+  padding: 7px 16px;
+  border: 0;
+  background: var(--verm);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 1px;
+}
+
+/* Hairline Spec Table (Japanese Portal / Research Lab Standard) */
+.jp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.jp-table th, .jp-table td {
+  padding: 6px 8px;
+  border: 1px solid var(--hairline);
+  text-align: left;
+}
+.jp-table th { background: var(--surface-alt); color: var(--muted); font-weight: 700; font-size: 11px; }
+
+/* ---- 7 DISTINCT AUTHENTIC JAPANESE WEB ARCHITECTURES ---- */
+/* 1. Minimal SaaS (Pole: Ma 間 + Tategaki Craft, ala note.com / Ryokan Editorial) */
+.arch-minimal { min-height: 100vh; display: grid; grid-template-columns: 235px 1fr; }
+.arch-minimal-rail {
+  padding: 18px 14px;
+  border-right: 1px solid var(--panel-border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.arch-minimal-main {
+  max-width: 880px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 28px;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 16px;
+}
+.ma-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--panel-border);
+  border-top: 3px solid var(--verm);
+  padding: 14px 18px;
+}
+
+/* 2. Chat First (Pole: Editorial Single Column + Tategaki Margin Stamp) */
+.arch-chat-first {
+  min-height: 100vh;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 16px 18px 24px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+}
+.noren-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--panel-border);
+  border-top: 4px solid var(--ai);
+}
+.chat-drawer { position: relative; }
+.chat-drawer-panel {
+  position: absolute; top: 38px; left: 0; width: 270px; z-index: 30;
+  border: 1px solid var(--panel-border); border-top: 3px solid var(--verm);
+  background: var(--surface); padding: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.22);
+}
+
+/* 3. Command Center (Pole: Service Counter / Tokyo Shinkansen Station Board) */
+.arch-cmd { min-height: 100vh; padding: 10px; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+.jr-ticker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.jr-cell {
+  padding: 7px 10px;
+  border: 1px solid var(--panel-border);
+  border-left: 3px solid var(--ai);
+  background: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+}
+.cmd-grid { display: grid; grid-template-columns: 215px 1fr 290px; gap: 8px; min-height: 0; }
+
+/* 4. AI Workspace (Pole: Shokunin Studio IDE) */
+.arch-ide { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+.ide-titlebar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 14px; border-bottom: 1px solid var(--panel-border);
+  background: var(--surface); font-size: 12px;
+}
+.ide-body { display: grid; grid-template-columns: 215px minmax(0, 1.5fr) 295px; min-height: 0; }
+.ide-tree { padding: 12px; background: var(--surface); border-right: 1px solid var(--panel-border); }
+.ide-inspector { padding: 12px; background: var(--surface); border-left: 1px solid var(--panel-border); display: flex; flex-direction: column; gap: 10px; }
+.ide-editor { display: grid; grid-template-rows: auto 1fr auto; padding: 14px 18px; gap: 10px; background: var(--surface-alt); }
+
+/* 5. AI Research Lab (Pole: Dense Japanese Portal / Nikkei Comparison Board) */
+.arch-lab { min-height: 100vh; padding: 10px; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+.lab-split { display: grid; grid-template-columns: 195px minmax(0, 1fr) minmax(0, .95fr); gap: 8px; min-height: 0; }
+
+/* 6. Agent Canvas (Pole: Storyboard / Koma-wari Manga Grid) */
+.arch-canvas { min-height: 100vh; padding: 14px 18px 96px; }
+.canvas-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  align-items: start;
+}
+.node-card {
+  border: 1px solid var(--panel-border);
+  background: var(--surface);
+  padding: 13px;
+  border-radius: 1px;
+}
+.node-card.me { border-top: 3px solid var(--ai); }
+.node-card.ai { border-top: 3px solid var(--verm); }
+.floating-dock {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  width: min(760px, calc(100% - 24px)); z-index: 30;
+  border: 1px solid var(--panel-border); border-top: 3px solid var(--verm);
+  background: var(--surface); padding: 8px 12px;
+  display: flex; gap: 8px; align-items: center;
+  box-shadow: 0 10px 28px rgba(0,0,0,.25);
+}
+.floating-dock input { flex: 1; background: transparent; border: 0; outline: none; color: var(--fg); }
+.floating-dock button { padding: 7px 16px; border: 0; background: var(--verm); color: #fff; font-weight: 700; }
+
+/* 7. Terminal Hacker (Pole: JP Dev Console, Consistent Day/Night Ink) */
+.arch-term {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  font-family: var(--mono-font);
+  background: var(--surface);
+  color: var(--fg);
+}
+.term-buffer { padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.term-line { white-space: pre-wrap; line-height: 1.6; }
+.term-line.user { color: var(--ai); font-weight: 600; }
+.stage[data-time="night"] .term-line.user,
+.stage[data-time="dawn"] .term-line.user,
+.stage[data-time="dusk"] .term-line.user { color: var(--gold); }
+.term-line.ai { padding-left: 12px; border-left: 2px solid var(--verm); }
+.term-prompt { display: flex; gap: 8px; align-items: center; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--hairline); }
+.term-prompt span { color: var(--verm); font-weight: 600; white-space: nowrap; }
+.term-prompt input { flex: 1; background: transparent; border: 0; outline: none; color: var(--fg); font-family: inherit; }
+.tmux-bar {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  padding: 6px 14px; background: var(--surface-alt);
+  border-top: 1px solid var(--panel-border); font-size: 12px; color: var(--muted);
+}
+
+/* ---- LOGIN & SELECTOR ---- */
+.center-wrap { min-height: 100vh; display: grid; place-items: center; padding: 18px; }
+.login-grid {
+  width: min(860px, 100%);
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  border: 1px solid var(--panel-border);
+  border-top: 4px solid var(--verm);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgba(0,0,0,.22);
+}
+.selector-grid {
+  width: min(1020px, 100%);
+  display: grid;
+  grid-template-columns: 1.25fr .75fr;
+  gap: 14px;
+  border: 1px solid var(--panel-border);
+  border-top: 4px solid var(--verm);
+  background: var(--surface);
+  padding: 18px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.22);
+}
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.field label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  color: var(--muted); margin-bottom: 5px;
+}
+.field input, .field select {
+  width: 100%; padding: 9px 11px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg); color: var(--fg);
+  outline: none; border-radius: 1px;
+}
+.field select option { background: #141922; color: #eef4ff; }
+.stage[data-time="day"] .field select option { background: #fbf9f5; color: #181715; }
+
+@media (max-width: 920px) {
+  .login-grid, .selector-grid, .arch-minimal, .cmd-grid, .lab-split, .ide-body, .jr-ticker, .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ---- 32 DISTINCT PHOTOS (8 PLACES x 4 TIMES OF DAY) APPLIED TO BOTH .place-layer AND .vista-photo ---- */
+.stage[data-place="mountain"][data-time="dawn"] .place-layer,
+.stage[data-place="mountain"][data-time="dawn"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Mount._Fuji_early_in_the_morning_%E6%97%A9%E6%9C%9D%E3%81%AE%E5%AF%8C%E5%A3%AB%E5%B1%B1_-_panoramio.jpg?width=1600"); }
+.stage[data-place="mountain"][data-time="day"] .place-layer,
+.stage[data-place="mountain"][data-time="day"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Mount_Fuji_20120203_b.jpg?width=1600"); }
+.stage[data-place="mountain"][data-time="dusk"] .place-layer,
+.stage[data-place="mountain"][data-time="dusk"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Dusk_and_Mount_Fuji_-_panoramio.jpg?width=1600"); }
+.stage[data-place="mountain"][data-time="night"] .place-layer,
+.stage[data-place="mountain"][data-time="night"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Mount_Fuji_at_night.jpg?width=1600"); }
+
+.stage[data-place="forest"][data-time="dawn"] .place-layer,
+.stage[data-place="forest"][data-time="dawn"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Arashiyama_Bamboo_Grove_%2844050138950%29.jpg?width=1600"); }
+.stage[data-place="forest"][data-time="day"] .place-layer,
+.stage[data-place="forest"][data-time="day"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Bamboo_forest_arashiyama.jpg?width=1600"); }
+.stage[data-place="forest"][data-time="dusk"] .place-layer,
+.stage[data-place="forest"][data-time="dusk"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Arashiyama-Bamboo-Grove-Sunset.jpg?width=1600"); }
+.stage[data-place="forest"][data-time="night"] .place-layer,
+.stage[data-place="forest"][data-time="night"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Bamboo_Forest%2C_Arashiyama%2C_Kyoto%2C_Japan.jpg?width=1600"); }
+
+.stage[data-place="beach"][data-time="dawn"] .place-layer,
+.stage[data-place="beach"][data-time="dawn"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Itsukushima_torii.jpg?width=1600"); }
+.stage[data-place="beach"][data-time="day"] .place-layer,
+.stage[data-place="beach"][data-time="day"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Itsukushima_Shrine_Torii_in_the_water.jpg?width=1600"); }
+.stage[data-place="beach"][data-time="dusk"] .place-layer,
+.stage[data-place="beach"][data-time="dusk"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Itsukushima-jinja_torii_at_sunset%2C_Miyajima%2C_Japan%2C_20240816_1812_4144.jpg?width=1600"); }
+.stage[data-place="beach"][data-time="night"] .place-layer,
+.stage[data-place="beach"][data-time="night"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Sunset_on_the_coast_of_Miyajima_island%2C_20240816_1803_4107.jpg?width=1600"); }
+
+.stage[data-place="city"][data-time="dawn"] .place-layer,
+.stage[data-place="city"][data-time="dawn"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Shinjuku_skyline%2C_Tokyo_-_Sony_A7R_%2811831328835%29.jpg?width=1600"); }
+.stage[data-place="city"][data-time="day"] .place-layer,
+.stage[data-place="city"][data-time="day"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Shinjuku_skyline%2C_Tokyo_-_Sony_A7R_%2811831328835%29.jpg?width=1600"); }
+.stage[data-place="city"][data-time="dusk"] .place-layer,
+.stage[data-place="city"][data-time="dusk"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Tokyo_-_Sunset_Skyline.jpg?width=1600"); }
+.stage[data-place="city"][data-time="night"] .place-layer,
+.stage[data-place="city"][data-time="night"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Japan_%2815608018214%29.jpg?width=1600"); }
+
+.stage[data-place="train"][data-time="dawn"] .place-layer,
+.stage[data-place="train"][data-time="dawn"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/E5_Shinkansen_Tokyo.JPG?width=1600"); }
+.stage[data-place="train"][data-time="day"] .place-layer,
+.stage[data-place="train"][data-time="day"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/300X_955-6_Hamamatsu_Discover_Shinkansen_Day_20100724_%28DSC_7811%29.jpg?width=1600"); }
+.stage[data-place="train"][data-time="dusk"] .place-layer,
+.stage[data-place="train"][data-time="dusk"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Tokyo_Station_at_night%2C_Chiyoda%2C_Tokyo%3B_April_2021_%2802%29.jpg?width=1600"); }
+.stage[data-place="train"][data-time="night"] .place-layer,
+.stage[data-place="train"][data-time="night"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Train_of_Tokaido_Shinkansen_from_platform_of_Shizuoka_Station_at_night.JPG?width=1600"); }
+
+.stage[data-place="shrine"][data-time="dawn"] .place-layer,
+.stage[data-place="shrine"][data-time="dawn"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Torii%20path%20at%20Fushimi%20Inari-taisha%20%2848885141203%29.jpg?width=1600"); }
+.stage[data-place="shrine"][data-time="day"] .place-layer,
+.stage[data-place="shrine"][data-time="day"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Fushimi-Inari_Torii.jpg?width=1600"); }
+.stage[data-place="shrine"][data-time="dusk"] .place-layer,
+.stage[data-place="shrine"][data-time="dusk"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Romon%20at%20dusk%2C%20view%20from%20inside%2C%20Fushimi%20Inari-taisha%2C%20Kyoto%2C%202016.jpg?width=1600"); }
+.stage[data-place="shrine"][data-time="night"] .place-layer,
+.stage[data-place="shrine"][data-time="night"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Japan_Another_Night_in_Fushimi_Inari_%2815707673425%29.jpg?width=1600"); }
+
+.stage[data-place="garden"][data-time="dawn"] .place-layer,
+.stage[data-place="garden"][data-time="dawn"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Kenroku-en-winter-lantern.jpg?width=1600"); }
+.stage[data-place="garden"][data-time="day"] .place-layer,
+.stage[data-place="garden"][data-time="day"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Ryoan-ji-Garden-2018.jpg?width=1600"); }
+.stage[data-place="garden"][data-time="dusk"] .place-layer,
+.stage[data-place="garden"][data-time="dusk"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Kenroku-en_20170131-3.jpg?width=1600"); }
+.stage[data-place="garden"][data-time="night"] .place-layer,
+.stage[data-place="garden"][data-time="night"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Ishikawa_Kenrokuen_at_night_156_xl.jpg?width=1600"); }
+
+.stage[data-place="onsen"][data-time="dawn"] .place-layer,
+.stage[data-place="onsen"][data-time="dawn"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Kusatsu_yubatake_200503.jpg?width=1600"); }
+.stage[data-place="onsen"][data-time="day"] .place-layer,
+.stage[data-place="onsen"][data-time="day"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Kusatsu_Yubatake%2C_Gunma_01.jpg?width=1600"); }
+.stage[data-place="onsen"][data-time="dusk"] .place-layer,
+.stage[data-place="onsen"][data-time="dusk"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Yubatake_%28Kusatsu_Onsen%29.jpg?width=1600"); }
+.stage[data-place="onsen"][data-time="night"] .place-layer,
+.stage[data-place="onsen"][data-time="night"] .vista-photo { background-image: url("https://commons.wikimedia.org/wiki/Special:Redirect/file/Kusatsu_Onsen%2C_Gunma_Prefecture%3B_November_2018_%2808%29.jpg?width=1600"); }

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiMind · {{ ref|upper }} (Agent Canvas)</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  {% include "partials/theme_head.html" %}
+</head>
+<body>
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
+    <div class="place-layer"></div>
+    <div class="sky-layer"></div>
+
+    <div class="arch-canvas">
+      <header class="noren-bar" style="margin-bottom:12px;">
+        <div class="brand">
+          <div class="crest">{{ ui.crest }}</div>
+          <div>
+            <b>AGENT CANVAS · {{ ref|upper }}</b>
+            <div style="font-size:11px;color:var(--muted);">{{ ui.subtitle }} · <span id="jp-date"></span> · <span id="ambient-badge">AUTO</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a href="/selector?group={{ group }}&ref={{ ref }}&arch={{ arch }}&place={{ place }}&time={{ time }}" class="jp-btn">Ganti Tema</a>
+          <a href="/logout" class="jp-btn">Keluar</a>
+        </div>
+      </header>
+
+      <div class="vista-window" style="height:135px;margin-bottom:12px;">
+        <div class="vista-photo"></div>
+        <div class="tategaki" style="position:absolute;top:10px;left:12px;background:var(--surface);padding:7px 5px;border:1px solid var(--panel-border);font-size:12px;font-weight:700;">
+          {{ ui.side_stamp }}
+        </div>
+        <div class="vista-stamp">{{ ui.vista }} · <span id="vista-time">DAWN</span></div>
+      </div>
+
+      <div id="conversation" class="canvas-board">
+        {% if chats %}
+          {% for c in chats %}
+            <div class="node-card me"><div class="msg-meta"><span>PROMPT NODE</span><span>INPUT</span></div>{{ c.get("prompt","") }}</div>
+            <div class="node-card ai"><div class="msg-meta"><span>SYNTHESIS NODE</span><span>OUTPUT</span></div>{{ c.get("final_answer","") }}</div>
+          {% endfor %}
+        {% else %}
+          <div class="node-card ai">
+            <div class="msg-meta"><span>NODE #01 · AGENT CANVAS</span><span class="jp-tag verm">{{ ui.status }}</span></div>
+            Papan kartu untuk {{ group|upper }} / {{ ref|upper }}. Setiap prompt dan jawaban muncul sebagai kartu terpisah di grid.
+          </div>
+        {% endif %}
+      </div>
+
+      <form class="floating-dock" hx-post="/chat" hx-target="#conversation" hx-swap="beforeend" hx-on::after-request="this.reset()">
+        <input type="hidden" name="session_id" value="{{ active_sid }}" />
+        <input type="text" name="prompt" placeholder="{{ ui.placeholder }}" required autocomplete="off" />
+        <button type="submit">{{ ui.send }}</button>
+      </form>
+    </div>
+  </div>
+  {% include "partials/ambient_script.html" %}
+</body>
+</html>

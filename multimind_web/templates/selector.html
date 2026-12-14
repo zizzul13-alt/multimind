@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiMind · Theme Selector</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  {% include "partials/theme_head.html" %}
+</head>
+<body>
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
+    <div class="place-layer"></div>
+    <div class="sky-layer"></div>
+
+    <div class="center-wrap">
+      <div class="selector-grid">
+        <div style="display:grid;gap:14px;">
+          <div class="section-head" style="margin-bottom:0;">
+            <div class="brand">
+              <div class="crest">{{ ui.crest }}</div>
+              <div>
+                <b>THEME SELECTOR · {{ group|upper }}</b>
+                <div style="font-size:11px;color:var(--muted);font-weight:400;">{{ user }} · <span id="jp-date"></span> · <span id="ambient-badge">AUTO</span></div>
+              </div>
+            </div>
+            <a href="/logout" class="jp-btn">Keluar</a>
+          </div>
+
+          <form method="get" action="/workspace" class="form-grid" id="selector-form">
+            <div class="field">
+              <label><span>01. Group (6 Kategori)</span><span class="jp-tag">PACK</span></label>
+              <select name="group" onchange="reloadSelector()">
+                {% for g in groups %}
+                  <option value="{{ g.id }}" {% if g.id == group %}selected{% endif %}>{{ g.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="field">
+              <label><span>02. Reference / Theme</span><span class="jp-tag ai">{{ refs|length }} PILIHAN</span></label>
+              <select id="ref-select" name="ref" onchange="reloadSelector()">
+                {% for r in refs %}
+                  <option value="{{ r.id }}" {% if r.id == ref %}selected{% endif %}>{{ r.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="field">
+              <label><span>03. Architecture (7 Jenis)</span><span class="jp-tag">LAYOUT</span></label>
+              <select name="arch" onchange="document.getElementById('stage').dataset.arch = this.value">
+                {% for a in architectures %}
+                  <option value="{{ a.id }}" {% if a.id == arch %}selected{% endif %}>{{ a.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="field">
+              <label><span>04. Place (8 Lokasi)</span><span class="jp-tag">SCENE</span></label>
+              <select name="place" onchange="updatePlacePreview(this)">
+                {% for p in places %}
+                  <option value="{{ p.id }}" {% if p.id == place %}selected{% endif %}>{{ p.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="field" style="grid-column: 1 / -1;">
+              <label><span>05. Ambient Waktu</span><span class="jp-tag ok">AUTO CLOCK</span></label>
+              <select name="time" onchange="applyAmbientTime(this.value)">
+                <option value="auto" {% if time == "auto" %}selected{% endif %}>Auto (Ikuti Jam Browser Sekarang)</option>
+                <option value="dawn" {% if time == "dawn" %}selected{% endif %}>Pagi / Dawn</option>
+                <option value="day" {% if time == "day" %}selected{% endif %}>Siang / Day (Terang)</option>
+                <option value="dusk" {% if time == "dusk" %}selected{% endif %}>Sore / Dusk</option>
+                <option value="night" {% if time == "night" %}selected{% endif %}>Malam / Night (Gelap)</option>
+              </select>
+            </div>
+
+            <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; gap:10px; padding-top:6px; border-top:1px solid var(--hairline);">
+              <span style="font-size:11.5px;color:var(--muted);">▸ {{ ui.subtitle }} · {{ ref|upper }}</span>
+              <button type="submit" class="jp-btn primary" style="padding:10px 20px;">Masuk ke MultiMind →</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="vista-window" style="min-height:280px;">
+          <div class="vista-photo"></div>
+          <div class="vista-stamp"><span id="vista-place">{{ ui.vista }}</span> · <span id="vista-time">DAWN</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% include "partials/ambient_script.html" %}
+  <script>
+function reloadSelector() {
+  const f = document.getElementById("selector-form");
+  const params = new URLSearchParams(new FormData(f));
+  window.location = "/selector?" + params.toString();
+}
+function updatePlacePreview(sel) {
+  const stage = document.getElementById("stage");
+  if (stage) stage.dataset.place = sel.value;
+  const vp = document.getElementById("vista-place");
+  if (vp) vp.textContent = sel.value.toUpperCase();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiMind · {{ ref|upper }} (Terminal)</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  {% include "partials/theme_head.html" %}
+</head>
+<body>
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
+    <div class="place-layer"></div>
+    <div class="sky-layer"></div>
+
+    <div class="arch-term">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid var(--panel-border);background:var(--surface-alt);font-size:12px;">
+        <div><span class="jp-tag verm">CLI</span> <strong>multimind-{{ ref }}</strong> · {{ ui.vista }} · <span id="jp-date"></span></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="jp-tag" id="ambient-badge">AUTO</span>
+          <a href="/selector?group={{ group }}&ref={{ ref }}&arch={{ arch }}&place={{ place }}&time={{ time }}" class="jp-btn">Ganti Tema</a>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 220px;gap:12px;padding:14px 18px;min-height:0;">
+        <div style="display:flex;flex-direction:column;justify-content:space-between;min-height:0;">
+          <div id="conversation" class="term-buffer" style="padding:0;">
+            <div class="term-line" style="color:var(--muted);">// MultiMind Console · {{ group|upper }} / {{ ref|upper }} · Day=Light, Night=Dark</div>
+            {% if chats %}
+              {% for c in chats %}
+                <div class="term-line user">❯ {{ user }}@{{ ref }}:~$ {{ c.get("prompt","") }}</div>
+                <div class="term-line ai">{{ c.get("final_answer","") }}</div>
+              {% endfor %}
+            {% else %}
+              <div class="term-line ai">[{{ ui.status }}] Ketik prompt di baris perintah di bawah dan tekan Enter.</div>
+            {% endif %}
+          </div>
+
+          <form class="term-prompt" hx-post="/chat" hx-target="#conversation" hx-swap="beforeend" hx-on::after-request="this.reset()">
+            <input type="hidden" name="session_id" value="{{ active_sid }}" />
+            <span>❯ {{ user }}@{{ ref }}:~$</span>
+            <input type="text" name="prompt" placeholder="{{ ui.placeholder }}" required autocomplete="off" autofocus />
+            <button type="submit" class="jp-btn primary">{{ ui.send }}</button>
+          </form>
+        </div>
+
+        <aside class="vista-window" style="min-height:200px;">
+          <div class="vista-photo"></div>
+          <div class="vista-stamp">{{ ui.vista }} · <span id="vista-time">DAWN</span></div>
+        </aside>
+      </div>
+
+      <footer class="tmux-bar">
+        <span>[0:multimind*] 1:debate 2:monitor · {{ group|upper }}:{{ ref|upper }}</span>
+        <span>{{ ui.status }} · <a href="/logout" style="text-decoration:underline;">Logout</a></span>
+      </footer>
+    </div>
+  </div>
+  {% include "partials/ambient_script.html" %}
+</body>
+</html>

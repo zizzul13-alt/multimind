@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiMind · {{ ref|upper }} (Research Lab)</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  {% include "partials/theme_head.html" %}
+</head>
+<body>
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
+    <div class="place-layer"></div>
+    <div class="sky-layer"></div>
+
+    <div class="arch-lab">
+      <header class="noren-bar" style="border-top-color:var(--gold);">
+        <div class="brand">
+          <div class="crest">{{ ui.crest }}</div>
+          <div>
+            <b>AI RESEARCH LAB · {{ ref|upper }}</b>
+            <div style="font-size:11px;color:var(--muted);">{{ ui.subtitle }} · <span id="jp-date"></span> · <span id="ambient-badge">AUTO</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a href="/selector?group={{ group }}&ref={{ ref }}&arch={{ arch }}&place={{ place }}&time={{ time }}" class="jp-btn">Ganti Tema</a>
+          <a href="/logout" class="jp-btn">Keluar</a>
+        </div>
+      </header>
+
+      <div class="lab-split">
+        <aside class="jp-panel ai-accent">
+          <div class="section-head"><span>{{ ui.sessions }}</span><span class="jp-tag">{{ sessions|length }}</span></div>
+          <form hx-post="/sessions" hx-target="#session-list" hx-swap="innerHTML" style="display:flex;gap:4px;margin-bottom:8px;">
+            <input type="text" name="name" placeholder="Riset baru..." style="flex:1;min-width:0;padding:5px 7px;border:1px solid var(--panel-border);background:var(--input-bg);">
+            <button type="submit" class="jp-btn primary">+</button>
+          </form>
+          <div id="session-list" style="display:grid;gap:2px;">{% include "partials/session_list.html" %}</div>
+        </aside>
+
+        <section class="jp-panel" style="display:grid;grid-template-rows:auto 1fr auto;gap:10px;">
+          <div class="section-head" style="margin-bottom:0;"><span>DEBATE &amp; ANALYSIS STREAM</span><span class="jp-tag verm">{{ ui.status }}</span></div>
+          <div id="conversation" class="conversation">
+            {% if chats %}
+              {% for c in chats %}<div class="msg me">{{ c.get("prompt","") }}</div><div class="msg">{{ c.get("final_answer","") }}</div>{% endfor %}
+            {% else %}
+              <div class="msg"><div class="msg-meta"><span>RESEARCH LAB</span><span>{{ ref|upper }}</span></div>Panel riset padat dengan perbandingan argumen dan papan bukti terpisah.</div>
+            {% endif %}
+          </div>
+          <form class="composer" hx-post="/chat" hx-target="#conversation" hx-swap="beforeend" hx-on::after-request="this.reset()">
+            <input type="hidden" name="session_id" value="{{ active_sid }}" />
+            <input type="text" name="prompt" placeholder="{{ ui.placeholder }}" required autocomplete="off" />
+            <button type="submit">{{ ui.send }}</button>
+          </form>
+        </section>
+
+        <aside class="jp-panel gold-accent" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="section-head" style="margin-bottom:0;"><span>EVIDENCE BOARD</span><span class="jp-tag ai">VERIFIED</span></div>
+          <table class="jp-table">
+            <thead><tr><th>Axis</th><th>State</th><th>Score</th></tr></thead>
+            <tbody>
+              <tr><td>Primary Source</td><td><span class="jp-tag ok">OK</span></td><td>94%</td></tr>
+              <tr><td>Counter-Check</td><td><span class="jp-tag ai">RUN</span></td><td>88%</td></tr>
+              <tr><td>Synthesis</td><td><span class="jp-tag verm">READY</span></td><td>A+</td></tr>
+            </tbody>
+          </table>
+          <div class="vista-window" style="height:150px;margin-top:auto;">
+            <div class="vista-photo"></div>
+            <div class="vista-stamp">{{ ui.vista }} · <span id="vista-time">DAWN</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+  {% include "partials/ambient_script.html" %}
+</body>
+</html>

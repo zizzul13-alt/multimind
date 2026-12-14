@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiMind · {{ ref|upper }} (Chat First)</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  {% include "partials/theme_head.html" %}
+</head>
+<body>
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
+    <div class="place-layer"></div>
+    <div class="sky-layer"></div>
+
+    <div class="arch-chat-first">
+      <header class="noren-bar">
+        <div class="brand">
+          <div class="crest">{{ ui.crest }}</div>
+          <div>
+            <b>CHAT FIRST · {{ ref|upper }}</b>
+            <div style="font-size:11px;color:var(--muted);">{{ ui.subtitle }} · <span id="jp-date"></span> · <span id="ambient-badge">AUTO</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="chat-drawer">
+            <button type="button" class="jp-btn" onclick="document.getElementById('drawer').hidden ^= 1">{{ ui.sessions }} ({{ sessions|length }})</button>
+            <div id="drawer" class="chat-drawer-panel" hidden>
+              <form hx-post="/sessions" hx-target="#session-list" hx-swap="innerHTML" style="display:flex;gap:4px;margin-bottom:8px;">
+                <input type="text" name="name" placeholder="Sesi baru..." style="flex:1;min-width:0;padding:5px 7px;border:1px solid var(--panel-border);background:var(--input-bg);">
+                <button type="submit" class="jp-btn primary">+</button>
+              </form>
+              <div id="session-list" style="display:grid;gap:2px;">{% include "partials/session_list.html" %}</div>
+            </div>
+          </div>
+          <a href="/selector?group={{ group }}&ref={{ ref }}&arch={{ arch }}&place={{ place }}&time={{ time }}" class="jp-btn">Ganti Tema</a>
+          <a href="/logout" class="jp-btn">Keluar</a>
+        </div>
+      </header>
+
+      <div style="display:grid;grid-template-columns:1fr 180px;gap:12px;align-items:stretch;">
+        <div id="conversation" class="conversation jp-panel ai-accent" style="max-height:66vh;">
+          {% if chats %}
+            {% for c in chats %}<div class="msg me">{{ c.get("prompt","") }}</div><div class="msg">{{ c.get("final_answer","") }}</div>{% endfor %}
+          {% else %}
+            <div class="msg"><div class="msg-meta"><span>MULTIMIND</span><span>{{ ui.status }}</span></div>Kolom tunggal berfokus pada percakapan · {{ group|upper }} / {{ ref|upper }}.</div>
+          {% endif %}
+        </div>
+
+        <aside class="vista-window" style="min-height:260px;">
+          <div class="vista-photo"></div>
+          <div class="tategaki" style="position:absolute;top:12px;right:10px;background:var(--surface);padding:8px 5px;border:1px solid var(--panel-border);font-size:12px;font-weight:700;">
+            {{ ui.vista }}
+          </div>
+          <div class="vista-stamp" style="left:8px;right:auto;"><span id="vista-time">DAWN</span></div>
+        </aside>
+      </div>
+
+      <form class="composer" hx-post="/chat" hx-target="#conversation" hx-swap="beforeend" hx-on::after-request="this.reset()">
+        <input type="hidden" name="session_id" value="{{ active_sid }}" />
+        <input type="text" name="prompt" placeholder="{{ ui.placeholder }}" required autocomplete="off" />
+        <button type="submit">{{ ui.send }}</button>
+      </form>
+    </div>
+  </div>
+  {% include "partials/ambient_script.html" %}
+</body>
+</html>
