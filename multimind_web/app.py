@@ -128,6 +128,8 @@ async def selector_page(
     chosen_group = group if any(g["id"] == group for g in groups) else groups[0]["id"]
     refs = web_pack_bridge.list_refs_for_group(chosen_group)
     chosen_ref = ref if any(r["id"] == ref for r in refs) else refs[0]["id"]
+    places = web_pack_bridge.list_places_for_selection(chosen_group, chosen_ref, PLACES)
+    chosen_place = place if any(p["id"] == place for p in places) else places[0]["id"]
     return templates.TemplateResponse(
         request,
         "selector.html",
@@ -136,13 +138,13 @@ async def selector_page(
             "groups": groups,
             "refs": refs,
             "architectures": ARCHITECTURES,
-            "places": PLACES,
+            "places": places,
             "group": chosen_group,
             "ref": chosen_ref,
             "arch": arch,
-            "place": place,
+            "place": chosen_place,
             "time": time,
-            "ui": web_pack_bridge.get_ui_copy(chosen_group, chosen_ref, place),
+            "ui": web_pack_bridge.get_ui_copy(chosen_group, chosen_ref, chosen_place),
             "theme_css": f"/theme-pack/{chosen_group}.css",
             "music_plan": web_pack_bridge.resolve_music_plan(chosen_group, chosen_ref, arch),
         },
@@ -155,6 +157,54 @@ async def api_refs(group: str = "country"):
     opts = "".join(f'<option value="{r["id"]}">{r["label"]}</option>' for r in refs)
     return HTMLResponse(opts)
 
+
+
+
+@app.get("/preview", response_class=HTMLResponse)
+async def preview_matrix(
+    request: Request,
+    mm_user: Optional[str] = Cookie(default=None),
+    group: str = "country",
+    ref: str = "cw03",
+    arch: str = "minimal_saas",
+    place: str = "mountain",
+    time: str = "auto",
+):
+    if not mm_user:
+        return RedirectResponse("/login", status_code=302)
+    groups = web_pack_bridge.list_groups()
+    matrix = []
+    total_refs = 0
+    for g in groups:
+        refs = web_pack_bridge.list_refs_for_group(g["id"])
+        items = []
+        for r in refs:
+            items.append({
+                "id": r["id"],
+                "label": r["label"],
+                "profile": web_pack_bridge.get_ui_copy(g["id"], r["id"], place),
+            })
+        total_refs += len(items)
+        matrix.append({"group": g, "items": items})
+    return templates.TemplateResponse(
+        request,
+        "preview.html",
+        {
+            "user": mm_user,
+            "group": group,
+            "ref": ref,
+            "arch": arch,
+            "place": place,
+            "time": time,
+            "architectures": ARCHITECTURES,
+            "places": PLACES,
+            "matrix": matrix,
+            "total_refs": total_refs,
+            "ui": web_pack_bridge.get_ui_copy(group, ref, place),
+            "theme_css": f"/theme-pack/{group}.css",
+            "music_plan": None,
+        },
+    )
 
 @app.get("/workspace", response_class=HTMLResponse)
 async def workspace_page(
@@ -176,25 +226,27 @@ async def workspace_page(
         chats = _get_app(mm_user).get_session_chats(active_sid, limit=30)
     except Exception:
         chats = []
+    ctx = {
+        "request": request,
+        "user": mm_user,
+        "group": group,
+        "ref": ref,
+        "arch": arch,
+        "place": place,
+        "time": time,
+        "sessions": sessions,
+        "active_sid": active_sid,
+        "chats": chats,
+        "ui": web_pack_bridge.get_ui_copy(group, ref, place),
+        "theme_css": f"/theme-pack/{group}.css",
+        "music_plan": web_pack_bridge.resolve_music_plan(group, ref, arch),
+    }
+    group_tpl_src = web_pack_bridge.get_group_template_source(group)
+    if group_tpl_src:
+        rendered = templates.env.from_string(group_tpl_src).render(**ctx)
+        return HTMLResponse(rendered)
     tpl = f"archs/{arch}.html" if (BASE_DIR / f"templates/archs/{arch}.html").exists() else "archs/minimal_saas.html"
-    return templates.TemplateResponse(
-        request,
-        tpl,
-        {
-            "user": mm_user,
-            "group": group,
-            "ref": ref,
-            "arch": arch,
-            "place": place,
-            "time": time,
-            "sessions": sessions,
-            "active_sid": active_sid,
-            "chats": chats,
-            "ui": web_pack_bridge.get_ui_copy(group, ref, place),
-            "theme_css": f"/theme-pack/{group}.css",
-            "music_plan": web_pack_bridge.resolve_music_plan(group, ref, arch),
-        },
-    )
+    return templates.TemplateResponse(request, tpl, ctx)
 
 
 @app.post("/sessions", response_class=HTMLResponse)

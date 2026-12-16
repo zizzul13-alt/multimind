@@ -8,7 +8,7 @@
   {% include "partials/theme_head.html" %}
 </head>
 <body>
-  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-dom-mode="{{ ui.dom_mode }}" data-submode="{{ ui.submode }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
     <div class="place-layer"></div>
     <div class="sky-layer"></div>
 
@@ -23,7 +23,7 @@
                 <div style="font-size:11px;color:var(--muted);font-weight:400;">{{ user }} · <span id="jp-date"></span> · <span id="ambient-badge">AUTO</span></div>
               </div>
             </div>
-            <a href="/logout" class="jp-btn">Keluar</a>
+            <div style="display:flex;gap:6px;"><a href="/preview?group={{ group }}&ref={{ ref }}&arch={{ arch }}&place={{ place }}&time={{ time }}" class="jp-btn">Matrix 119</a><a href="/logout" class="jp-btn">Keluar</a></div>
           </div>
 
           <form method="get" action="/workspace" class="form-grid" id="selector-form">

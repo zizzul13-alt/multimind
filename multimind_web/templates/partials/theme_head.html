@@ -1,4 +1,40 @@
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@500;700&display=swap" />
 <link rel="stylesheet" href="{{ theme_css or '/static/themes/country.css' }}" />
+{% if ui %}
+<style>
+  .stage {
+    --verm: {{ ui.accent_primary or '#c73e2c' }};
+    --ai: {{ ui.accent_secondary or '#1e50a2' }};
+    --heading-font: {{ ui.head_font or '"Noto Serif JP", serif' }};
+    --ref-gap: {{ ui.grid_gap or '12px' }};
+    --ref-pad: {{ ui.panel_pad or '14px' }};
+    --ref-radius: {{ ui.panel_radius or '4px' }};
+    font-family: {{ ui.body_font or '"Noto Sans JP", system-ui, sans-serif' }};
+  }
+  .stage .jp-panel, .stage .msg, .stage .noren-bar {
+    border-radius: var(--ref-radius);
+  }
+  /* Per-Reference Structural Layout Variants */
+  .stage[data-layout-variant="stepped-descent"] #conversation .msg:nth-child(even) { margin-left: 26px; border-left: 4px solid var(--verm); }
+  .stage[data-layout-variant="stepped-descent"] #conversation .msg:nth-child(odd) { margin-right: 26px; }
+  .stage[data-layout-variant="staggered-dialogue"] #conversation .msg.me { max-width: 78%; justify-self: end; border-right: 4px solid var(--ai); }
+  .stage[data-layout-variant="staggered-dialogue"] #conversation .msg:not(.me) { max-width: 82%; justify-self: start; border-left: 4px solid var(--verm); }
+  .stage[data-layout-variant="call-response-split"] #conversation { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: var(--ref-gap); }
+  .stage[data-layout-variant="dual-overlay"] #conversation .msg { box-shadow: 4px 4px 0 var(--ai); border: 1.5px solid var(--panel-border); }
+  .stage[data-layout-variant="negative-space-crop"] main.jp-panel { padding: 26px 34px; }
+  .stage[data-layout-variant="negative-space-crop"] #conversation { gap: 22px; }
+  .stage[data-layout-variant="monumental-margin"] main.jp-panel { border-left: 12px solid var(--fg); padding-left: 22px; }
+  .stage[data-layout-variant="correspondence-folio"] .msg { border: 1px solid var(--panel-border); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--hairline); padding: 16px 20px; }
+  .stage[data-layout-variant="planar-partition"] .jp-panel { border-top: 5px solid var(--verm); border-right: 3px solid var(--ai); }
+  .stage[data-layout-variant="radial-enclosure"] .jp-panel { border-radius: 14px; border: 2px solid var(--verm); }
+  .stage[data-layout-variant="woven-band"] .contract-ribbon { border-left: 10px solid var(--verm); border-right: 10px solid var(--ai); }
+  .stage[data-layout-variant="poster-typography"] h1, .stage[data-layout-variant="poster-typography"] h2 { letter-spacing: -0.03em; text-transform: uppercase; font-weight: 800; }
+  .stage[data-layout-variant="dense-recursive"] #conversation { gap: 6px; }
+  .stage[data-layout-variant="dense-recursive"] .msg { padding: 8px 11px; font-size: 12.5px; }
+</style>
+{% endif %}
 {% if music_plan %}
 <style>
   :root {

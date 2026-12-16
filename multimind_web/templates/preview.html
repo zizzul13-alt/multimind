@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiMind · 119-Reference Preview Matrix</title>
+  {% include "partials/theme_head.html" %}
+  <style>
+    .mx-wrap { max-width: 1320px; margin: 0 auto; padding: 18px 16px 60px; display: grid; gap: 18px; }
+    .mx-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--panel-border); background: var(--surface); }
+    .mx-group { border: 1px solid var(--panel-border); background: var(--surface); padding: 14px 16px; }
+    .mx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+    .mx-card { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--panel-border); background: var(--surface-alt); transition: transform .15s ease, border-color .15s ease; }
+    .mx-card:hover { transform: translateY(-2px); border-color: var(--verm); }
+    .mx-swatches { display: flex; gap: 4px; align-items: center; }
+    .mx-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--panel-border); }
+  </style>
+</head>
+<body>
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}">
+    <div class="place-layer"></div>
+    <div class="sky-layer"></div>
+
+    <div class="mx-wrap">
+      <header class="mx-bar">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--verm);letter-spacing:.1em;">PREVIEW MATRIX · {{ total_refs }} REFERENCES</div>
+          <h1 style="margin:2px 0 0;font-size:1.35rem;">Semua Kombinasi Group × Reference × Architecture</h1>
+        </div>
+        <form method="get" action="/preview" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select name="arch" onchange="this.form.submit()" style="padding:6px 8px;border:1px solid var(--panel-border);background:var(--input-bg);">
+            {% for a in architectures %}<option value="{{ a.id }}" {% if a.id == arch %}selected{% endif %}>{{ a.label }}</option>{% endfor %}
+          </select>
+          <select name="place" onchange="this.form.submit()" style="padding:6px 8px;border:1px solid var(--panel-border);background:var(--input-bg);">
+            {% for p in places %}<option value="{{ p.id }}" {% if p.id == place %}selected{% endif %}>{{ p.label }}</option>{% endfor %}
+          </select>
+          <select name="time" onchange="this.form.submit()" style="padding:6px 8px;border:1px solid var(--panel-border);background:var(--input-bg);">
+            <option value="auto" {% if time == 'auto' %}selected{% endif %}>Time: Auto</option>
+            <option value="day" {% if time == 'day' %}selected{% endif %}>Day (Light)</option>
+            <option value="night" {% if time == 'night' %}selected{% endif %}>Night (Dark)</option>
+            <option value="dawn" {% if time == 'dawn' %}selected{% endif %}>Dawn</option>
+            <option value="dusk" {% if time == 'dusk' %}selected{% endif %}>Dusk</option>
+          </select>
+          <a href="/selector?group={{ group }}&ref={{ ref }}&arch={{ arch }}&place={{ place }}&time={{ time }}" class="jp-btn">Kembali ke Selector</a>
+        </form>
+      </header>
+
+      {% for sec in matrix %}
+      <section class="mx-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--hairline);padding-bottom:8px;">
+          <strong style="font-size:1.05rem;">{{ sec['group'].label }}</strong>
+          <span class="jp-tag">{{ sec['items']|length }} refs</span>
+        </div>
+        <div class="mx-grid">
+          {% for item in sec['items'] %}
+          <a class="mx-card" href="/workspace?group={{ sec['group'].id }}&ref={{ item.id }}&arch={{ arch }}&place={{ place }}&time={{ time }}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:12.5px;">{{ item.label }}</strong>
+              <div class="mx-swatches">
+                <span class="mx-dot" style="background:{{ item.profile.accent_primary }};"></span>
+                <span class="mx-dot" style="background:{{ item.profile.accent_secondary }};"></span>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);">{{ item.profile.layout_variant }} · {{ item.profile.density }} · {{ item.profile.frame_style }}</div>
+            <div style="font-size:10.5px;color:var(--verm);font-weight:700;">{{ item.profile.mechanism_tag }}</div>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+    </div>
+  </div>
+  {% include "partials/ambient_script.html" %}
+</body>
+</html>

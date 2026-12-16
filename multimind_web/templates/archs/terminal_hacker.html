@@ -8,7 +8,7 @@
   {% include "partials/theme_head.html" %}
 </head>
 <body>
-  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-dom-mode="{{ ui.dom_mode }}" data-submode="{{ ui.submode }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
     <div class="place-layer"></div>
     <div class="sky-layer"></div>
 
@@ -23,7 +23,8 @@
 
       <div style="display:grid;grid-template-columns:1fr 220px;gap:12px;padding:14px 18px;min-height:0;">
         <div style="display:flex;flex-direction:column;justify-content:space-between;min-height:0;">
-          <div id="conversation" class="term-buffer" style="padding:0;">
+          {% include "partials/contract_ribbon.html" %}
+        <div id="conversation" class="term-buffer" style="padding:0;">
             <div class="term-line" style="color:var(--muted);">// MultiMind Console · {{ group|upper }} / {{ ref|upper }} · Day=Light, Night=Dark</div>
             {% if chats %}
               {% for c in chats %}

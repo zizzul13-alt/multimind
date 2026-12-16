@@ -54,9 +54,31 @@ def get_ui_copy(group: str, ref: str, place: str) -> dict:
         except Exception:
             pass
     return {
-        "crest": "MM", "subtitle": "MULTIMIND HOST", "status": "ONLINE",
-        "sessions": "SESSIONS", "send": "SEND", "placeholder": "Write your prompt...",
-        "vista": place.title(), "side_stamp": "MULTIMIND", "use_jp_date": False,
+        "dom_mode": "neutral",
+        "submode": "neutral",
+        "title": "MultiMind",
+        "mechanism_tag": "NEUTRAL FALLBACK",
+        "directive": "Boring safe neutral presentation when private Design-DNA is absent",
+        "bilingual_pair": False,
+        "layout_variant": "balanced",
+        "density": "balanced",
+        "frame_style": "sharp-grid",
+        "accent_primary": "#334155",
+        "accent_secondary": "#475569",
+        "body_font": "\"Inter\", system-ui, sans-serif",
+        "head_font": "\"Space Grotesk\", sans-serif",
+        "grid_gap": "12px",
+        "panel_pad": "14px",
+        "panel_radius": "4px",
+        "crest": "MM",
+        "subtitle": "MULTIMIND HOST",
+        "status": "ONLINE",
+        "sessions": "SESSIONS",
+        "send": "SEND",
+        "placeholder": "Write your prompt...",
+        "vista": place.title(),
+        "side_stamp": "MULTIMIND",
+        "use_jp_date": False,
     }
 
 
@@ -68,3 +90,23 @@ def resolve_music_plan(group: str, ref: str, arch: str) -> Optional[dict]:
         except Exception:
             pass
     return None
+
+
+def get_group_template_source(group: str) -> Optional[str]:
+    mod = _load_packs()
+    if mod is not None and hasattr(mod, "get_group_template_source"):
+        try:
+            return mod.get_group_template_source(group)
+        except Exception:
+            pass
+    return None
+
+
+def list_places_for_selection(group: str, ref: str, fallback: Optional[list[dict]] = None) -> list[dict]:
+    mod = _load_packs()
+    if mod is not None and hasattr(mod, "list_places_for_selection"):
+        try:
+            return mod.list_places_for_selection(group, ref)
+        except Exception:
+            pass
+    return fallback or [{"id": "mountain", "label": "Mountain"}, {"id": "city", "label": "City"}]

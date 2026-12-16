@@ -8,7 +8,7 @@
   {% include "partials/theme_head.html" %}
 </head>
 <body>
-  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
+  <div id="stage" class="stage" data-group="{{ group }}" data-ref="{{ ref }}" data-dom-mode="{{ ui.dom_mode }}" data-submode="{{ ui.submode }}" data-arch="{{ arch }}" data-place="{{ place }}" data-time="dawn" data-time-choice="{{ time }}" data-use-jp="{{ 'true' if ui.use_jp_date else 'false' }}">
     <div class="place-layer"></div>
     <div class="sky-layer"></div>
 
@@ -52,6 +52,7 @@
           <div class="vista-stamp">{{ ui.vista }} · <span id="vista-time">DAWN</span></div>
         </div>
 
+        {% include "partials/contract_ribbon.html" %}
         <div id="conversation" class="conversation" style="max-height:none;background:var(--surface);border:1px solid var(--panel-border);padding:14px;">
           {% if chats %}
             {% for c in chats %}<div class="msg me">{{ c.get("prompt","") }}</div><div class="msg">{{ c.get("final_answer","") }}</div>{% endfor %}
